@@ -4,7 +4,7 @@ Next: the first unchecked item. An item is checked only after its tests were run
 
 - [x] 01 `docs(design):` memory ordering, layout and policies
 - [x] 02 `feat(ring):` ring inside one process, with the CMake build
-- [ ] 03 `test(ring):` two-thread stress under ThreadSanitizer
+- [x] 03 `test(ring):` two-thread stress under ThreadSanitizer
 - [ ] 04 `ci:` build and test on Linux and macOS
 - [ ] 05 `feat(shm):` ring in POSIX shared memory with a versioned header
 - [ ] 06 `feat(cli):` send messages between two programs
@@ -23,3 +23,8 @@ Cloud workspace: Linux x86-64, 2 cores, GCC 13.3.0, Clang 18.1.3, CMake 3.28.3. 
 
 - **02 (2026-12-30):** `ctest` 8/8 with GCC in `dev` and `asan`, and with Clang in `dev`. All on one thread, so
   this says nothing yet about the memory ordering.
+- **03 (2026-12-30):** `ctest` 12/12 in `dev`, `asan` and `tsan` with GCC, and in `release` with Clang. Six
+  deliberate bugs, one at a time: replacing any one acquire or release with relaxed (four of them), counting a
+  slot as free before copying it, and accepting one message too many. ThreadSanitizer caught all six. The
+  optimized build without it caught only the last two, so on this x86 machine ordinary tests can't see a
+  memory-ordering mistake.

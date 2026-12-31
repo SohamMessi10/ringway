@@ -11,7 +11,8 @@ list(APPEND CMAKE_MODULE_PATH ${catch2_SOURCE_DIR}/extras)
 include(Catch)
 
 add_executable(ringway_tests
-  test_ring.cpp)
+  test_ring.cpp
+  test_ring_threads.cpp)
 target_link_libraries(ringway_tests PRIVATE
   ringway_core ringway_warnings Threads::Threads Catch2::Catch2WithMain)
 catch_discover_tests(ringway_tests)
