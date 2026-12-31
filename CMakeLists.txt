@@ -31,8 +31,9 @@ endif()
 
 find_package(Threads REQUIRED)
 
-add_library(ringway_core INTERFACE)
-target_include_directories(ringway_core INTERFACE include)
+add_library(ringway_core src/shm.cpp)
+target_include_directories(ringway_core PUBLIC include)
+target_link_libraries(ringway_core PRIVATE ringway_warnings)
 
 if(RINGWAY_BUILD_TESTS)
   enable_testing()

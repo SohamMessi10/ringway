@@ -6,7 +6,7 @@ Next: the first unchecked item. An item is checked only after its tests were run
 - [x] 02 `feat(ring):` ring inside one process, with the CMake build
 - [x] 03 `test(ring):` two-thread stress under ThreadSanitizer
 - [ ] 04 `ci:` build and test on Linux and macOS
-- [ ] 05 `feat(shm):` ring in POSIX shared memory with a versioned header
+- [x] 05 `feat(shm):` ring in POSIX shared memory with a versioned header
 - [ ] 06 `feat(cli):` send messages between two programs
 - [ ] 07 `feat(backpressure):` block and fail-fast policies, with timeouts
 - [ ] 08 `feat(recovery):` heartbeat, so each side notices that the other died
@@ -28,3 +28,8 @@ Cloud workspace: Linux x86-64, 2 cores, GCC 13.3.0, Clang 18.1.3, CMake 3.28.3. 
   slot as free before copying it, and accepting one message too many. ThreadSanitizer caught all six. The
   optimized build without it caught only the last two, so on this x86 machine ordinary tests can't see a
   memory-ordering mistake.
+- **05 (2026-12-30), done before 04 so that CI covers it from its first run:** `ctest` 22/22 in `dev`, `asan`
+  and `tsan` with GCC and in `release` with Clang. One test forks a second process, which opens the ring by name
+  and sends 200,000 messages. ThreadSanitizer sees only one process at a time, so the ordering across processes
+  rests on the two-thread tests of the same code. Four deliberate bugs were each caught: size not checked,
+  message type not checked, name left behind, and an existing ring taken over.
