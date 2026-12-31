@@ -17,3 +17,8 @@ add_executable(ringway_tests
 target_link_libraries(ringway_tests PRIVATE
   ringway_core ringway_warnings Threads::Threads Catch2::Catch2WithMain)
 catch_discover_tests(ringway_tests)
+
+# The program itself, run as separate processes.
+find_package(Python3 3.9 REQUIRED COMPONENTS Interpreter)
+add_test(NAME cli.python COMMAND ${Python3_EXECUTABLE} -B ${CMAKE_CURRENT_SOURCE_DIR}/test_cli.py -v)
+set_tests_properties(cli.python PROPERTIES ENVIRONMENT "RINGWAY_CLI=$<TARGET_FILE:ringway>" TIMEOUT 120)

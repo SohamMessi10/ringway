@@ -35,6 +35,9 @@ add_library(ringway_core src/shm.cpp)
 target_include_directories(ringway_core PUBLIC include)
 target_link_libraries(ringway_core PRIVATE ringway_warnings)
 
+add_executable(ringway src/main.cpp)
+target_link_libraries(ringway PRIVATE ringway_core ringway_warnings Threads::Threads)
+
 if(RINGWAY_BUILD_TESTS)
   enable_testing()
   add_subdirectory(tests)

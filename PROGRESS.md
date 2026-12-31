@@ -7,7 +7,7 @@ Next: the first unchecked item. An item is checked only after its tests were run
 - [x] 03 `test(ring):` two-thread stress under ThreadSanitizer
 - [ ] 04 `ci:` build and test on Linux and macOS
 - [x] 05 `feat(shm):` ring in POSIX shared memory with a versioned header
-- [ ] 06 `feat(cli):` send messages between two programs
+- [x] 06 `feat(cli):` send messages between two programs
 - [ ] 07 `feat(backpressure):` block and fail-fast policies, with timeouts
 - [ ] 08 `feat(recovery):` heartbeat, so each side notices that the other died
 - [ ] 09 `test(recovery):` kill -9 either side at random moments
@@ -33,3 +33,8 @@ Cloud workspace: Linux x86-64, 2 cores, GCC 13.3.0, Clang 18.1.3, CMake 3.28.3. 
   and sends 200,000 messages. ThreadSanitizer sees only one process at a time, so the ordering across processes
   rests on the two-thread tests of the same code. Four deliberate bugs were each caught: size not checked,
   message type not checked, name left behind, and an existing ring taken over.
+- **06 (2026-12-30):** `ctest` 23/23 in all four builds, and 15 more runs in `release` without a failure.
+  `cli.python` starts the real program as separate processes: 5,000,000 random bytes arrive unchanged through a
+  ring that holds about 1 MB, an interrupted receiver removes its ring, and one that is killed leaves a ring
+  that `ringway remove` clears. Known gap: a sender whose receiver was killed waits for ever once the ring is
+  full. Item 08 fixes that.
