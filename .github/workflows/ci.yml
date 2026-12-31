@@ -1,0 +1,76 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# A newer push to a branch replaces the run in progress, which saves
+# private-repo minutes. A run in progress on main is never cancelled.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+jobs:
+  linux:
+    name: ${{ matrix.name }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: Linux GCC dev, preset: dev, cxx: g++-14 }
+          - { name: Linux Clang ASan+UBSan, preset: asan, cxx: clang++-18 }
+          - { name: Linux GCC ThreadSanitizer, preset: tsan, cxx: g++-14 }
+          - { name: Linux Clang release, preset: release, cxx: clang++-18 }
+    env:
+      CXX: ${{ matrix.cxx }}
+      PRESET: ${{ matrix.preset }}
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Configure
+        run: cmake --preset "$PRESET"
+      - name: Build
+        run: cmake --build --preset "$PRESET"
+      - name: Test
+        run: ctest --preset "$PRESET" --no-tests=error
+
+  # The Mac matters more here than usual: its Arm processor reorders reads and
+  # writes that x86 keeps in order, and its shared memory has its own limits.
+  # Its minutes cost about ten times as much, so it runs for main and on demand.
+  macos:
+    name: macOS Arm ${{ matrix.preset }}
+    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.ref == 'refs/heads/main')
+    runs-on: macos-26
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        preset: [release, tsan]
+    env:
+      PRESET: ${{ matrix.preset }}
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Show the processor and tools
+        run: |
+          uname -m
+          sysctl hw.cachelinesize
+          c++ --version
+          cmake --version
+          ninja --version
+      - name: Configure
+        run: cmake --preset "$PRESET"
+      - name: Build
+        run: cmake --build --preset "$PRESET"
+      - name: Test
+        run: ctest --preset "$PRESET" --no-tests=error
